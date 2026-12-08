@@ -91,16 +91,17 @@
     </header>
 
     <div class="workspace-grid">
-      <!-- Kolom Kiri: Panel Kontrol & Riwayat (320px) -->
+      <!-- Kolom Kiri -->
       <aside class="sidebar-panel">
         <div class="glass-card panel-box fade-up">
           <h2>Pemindai Tugas (LKPD)</h2>
-          <p class="hint-text">Unggah foto LKPD atau soal studi kasus untuk diubah menjadi simulasi interaktif.</p>
+          <p class="hint-text">Unggah foto LKPD atau pilih materi kurikulum SMA/SMK kelas 10–12.</p>
 
+          <!-- Kotak Input Gemini API Key -->
           <div class="form-group">
-            <label for="gemini-api-key">Gemini API Key (Opsional untuk Foto Baru)</label>
+            <label for="gemini-api-key">Gemini API Key (Untuk Baca Foto LKPD)</label>
             <input type="password" id="gemini-api-key" placeholder="Tempel AIzaSy... dari Google AI Studio" />
-            <small class="api-note">Tersimpan aman di browsermu. Kosongkan jika memakai preset demo.</small>
+            <small class="api-note">Tersimpan aman di browsermu saja. Kosongkan jika memakai simulasi bawaan.</small>
           </div>
 
           <div class="form-group">
@@ -113,19 +114,45 @@
           <div class="form-group">
             <label for="subject-mode">Rumpun Mata Pelajaran</label>
             <select id="subject-mode">
-              <option value="auto">Deteksi Otomatis (AI)</option>
+              <option value="auto">Deteksi Otomatis (Sesuai Pilihan)</option>
               <option value="IPA">IPA (Simulasi Laboratorium)</option>
               <option value="IPS">IPS (Animasi Kontekstual)</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="topic-preset">Preset Demo (Jika Tanpa API Key)</label>
+            <label for="topic-preset">Katalog Materi IPA & IPS (Kelas 10–12)</label>
             <select id="topic-preset">
-              <option value="ipa-bandul">IPA: Ayunan Bandul Sederhana (Fisika)</option>
-              <option value="ipa-ohm">IPA: Hukum Ohm & Rangkaian Listrik</option>
-              <option value="ips-pasar">IPS: Keseimbangan Pasar & Kurva Permintaan</option>
-              <option value="ips-jalur">IPS: Jalur Perdagangan Rempah Nusantara</option>
+              <optgroup label="IPA — Kelas 10">
+                <option value="ipa-10-parabola">Fisika 10: Gerak Parabola & Peluru</option>
+                <option value="ipa-10-mol">Kimia 10: Stoikiometri & Tumbukan Partikel</option>
+                <option value="ipa-10-ekosistem">Biologi 10: Keseimbangan Ekosistem</option>
+              </optgroup>
+              <optgroup label="IPA — Kelas 11">
+                <option value="ipa-11-bandul">Fisika 11: Getaran Harmonis (Bandul)</option>
+                <option value="ipa-11-laju">Kimia 11: Faktor Laju Reaksi</option>
+                <option value="ipa-11-osmosis">Biologi 11: Transpor Membran & Osmosis</option>
+              </optgroup>
+              <optgroup label="IPA — Kelas 12">
+                <option value="ipa-12-ohm">Fisika 12: Listrik Dinamis & Hukum Ohm</option>
+                <option value="ipa-12-ph">Kimia 12: Titrasi Asam-Basa & Kurva pH</option>
+                <option value="ipa-12-enzim">Biologi 12: Metabolisme & Kerja Enzim</option>
+              </optgroup>
+              <optgroup label="IPS — Kelas 10">
+                <option value="ips-10-pasar">Ekonomi 10: Keseimbangan Pasar (Demand & Supply)</option>
+                <option value="ips-10-tektonik">Geografi 10: Dinamika Litosfer & Lempeng</option>
+                <option value="ips-10-rempah">Sejarah 10: Jalur Perdagangan Rempah</option>
+              </optgroup>
+              <optgroup label="IPS — Kelas 11">
+                <option value="ips-11-inflasi">Ekonomi 11: Kebijakan Moneter & Inflasi</option>
+                <option value="ips-11-demografi">Geografi 11: Piramida Penduduk & Demografi</option>
+                <option value="ips-11-mobilitas">Sosiologi 11: Mobilitas & Stratifikasi Sosial</option>
+              </optgroup>
+              <optgroup label="IPS — Kelas 12">
+                <option value="ips-12-apbn">Ekonomi 12: Kebijakan Fiskal & APBN</option>
+                <option value="ips-12-wilayah">Geografi 12: Teori Titik Henti Desa–Kota</option>
+                <option value="ips-12-globalisasi">Sosiologi 12: Perubahan Sosial & Globalisasi</option>
+              </optgroup>
             </select>
           </div>
 
@@ -147,12 +174,12 @@
         </div>
       </aside>
 
-      <!-- Kolom Kanan: Ruang Visualisasi Interaktif -->
+      <!-- Kolom Kanan -->
       <main class="main-canvas-area">
         <div id="empty-state" class="glass-card empty-state-card fade-up">
           <div class="empty-icon">🔬</div>
           <h2>Siap Memulai Eksperimen Virtual</h2>
-          <p>Unggah foto lembar kerja (LKPD) di panel kiri atau pilih preset demo untuk menampilkan simulasi praktikum IPA atau animasi studi kasus IPS.</p>
+          <p>Unggah foto lembar kerja (LKPD) di panel kiri atau pilih salah satu materi kurikulum SMA/SMK kelas 10–12 untuk menampilkan simulasi praktikum IPA atau animasi studi kasus IPS.</p>
         </div>
 
         <div id="active-view" class="active-view hidden">
@@ -179,6 +206,7 @@
     </div>
   </section>
 
+  <script src="templates.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
