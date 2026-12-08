@@ -1,5 +1,3 @@
-import { GoogleGenAI } from "@google/genai";
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -7,34 +5,52 @@ export default async function handler(req, res) {
 
   try {
     const { imageBase64, mimeType } = req.body;
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const apiKey = process.env.GEMINI_API_KEY;
 
-    const prompt = `Kamu adalah guru sains SMA dan insinyur simulasi ahli. Analisis gambar tugas praktikum ini.
-Berikan keluaran dalam format JSON murni dengan 3 properti:
-- "judul": string (judul singkat praktikum maksimal 5 kata)
-- "penjelasan": string (penjelasan tujuan, alat & bahan, rumus sains, serta langkah percobaan dalam format HTML sederhana seperti <p>, <b>, <ul>, <li>)
-- "kode_html": string (SATU dokumen kode HTML5 lengkap mandiri dengan CSS dan JavaScript menggunakan <canvas> atau <svg>, memiliki slider pengatur variabel interaktif, perhitungan rumus sains nyata secara real-time, dan desain bersih berlatar #FFFDF9)
+    if (!apiKey) {
+      return res.status(500).json({ error: "GEMINI_API_KEY belum diatur di Vercel." });
+    }
 
-Pastikan keluaran HANYA JSON valid tanpa blok markdown.`;
+    const prompt = `Kamu adalah guru sains SMA dan insinyur simulasi ahli. Analisis gambar praktikum ini.
+Berikan keluaran dalam format JSON persis tanpa markdown \`\`\`json:
+{
+  "judul": "Judul singkat praktikum maks 5 kata",
+  "penjelasan": "Penjelasan lengkap tujuan, alat & bahan, rumus sains, dan langkah percobaan dalam format HTML sederhana (<p>, <ul>, <li>, <b>)",
+  "kode_html": "SATU file kode HTML5 lengkap mandiri (berisi HTML, CSS, dan JavaScript menggunakan <canvas> atau <svg>) yang menampilkan simulasi praktikum interaktif dengan slider pengatur variabel dan perhitungan rumus sains nyata secara real-time. Gunakan warna latar belakang #FFFDF9 dan font Plus Jakarta Sans."
+}`;
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.8-flash",
-      contents: [
-        {
-          inlineData: {
-            data: imageBase64,
-            mimeType: mimeType || "image/jpeg",
+    const url = `https://googleapis.com{apiKey}`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              { text: prompt },
+              {
+                inline_data: {
+                  mime_type: mimeType || "image/jpeg",
+                  data: imageBase64,
+                },
+              },
+            ],
           },
-        },
-        prompt,
-      ],
-      config: {
-        responseMimeType: "application/json",
-      },
+        ],
+      }),
     });
 
-    const data = JSON.parse(response.text);
-    return res.status(200).json(data);
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.error?.message || "Gagal memanggil Gemini API");
+    }
+
+    const rawText = result.candidates[0].content.parts[0].text;
+    const cleanText = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
+    const parsed = JSON.parse(cleanText);
+
+    return res.status(200).json(parsed);
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
