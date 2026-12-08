@@ -1,4 +1,3 @@
-
 /* ==========================================
    PRAKTIKA
    Main JavaScript Application
