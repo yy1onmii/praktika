@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRAKTIKA – Laboratorium & Video Belajar Virtual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--tx:#3A3128;--tx2:#786A5B;--bd:#E2D6C1;--a1:#967D64;--a2:#7A624B}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:400 15px/1.6 Inter,system-ui,sans-serif;color:var(--tx);background:linear-gradient(135deg,#FAF6EE 0%,#EFE6D5 50%,#E6D9C3 100%) fixed}
+h1,h2,h3,button,.badge{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+h1,h2,h3{margin:0 0 8px}
+[hidden]{display:none!important}
+.card{background:rgba(255,253,249,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:20px;animation:up .5s ease both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.btn{border:0;cursor:pointer;color:#fff;font-weight:700;font-size:14px;padding:12px 18px;border-radius:12px;background:linear-gradient(135deg,var(--a1),var(--a2));transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px) scale(1.015);box-shadow:0 8px 18px rgba(122,98,75,.28)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--a2);border:1px solid var(--bd)}
+.btn.full{width:100%}
+input,select{width:100%;padding:11px 13px;margin:6px 0 12px;border:1px solid var(--bd);border-radius:10px;background:#fffdf9;font:inherit;color:var(--tx)}
+:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+label{font-weight:500;font-size:13px;color:var(--tx2)}
+.muted{color:var(--tx2);font-size:13px}
+#auth{max-width:420px;margin:8vh auto;padding:0 16px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button{flex:1;padding:9px 6px;font-size:13px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:var(--tx2);cursor:pointer;font-weight:600}
+.tabs button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-color:transparent}
+#msg{min-height:22px;font-size:13px;margin-top:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 24px}
+header .logo{font:800 22px 'Plus Jakarta Sans',sans-serif;letter-spacing:.5px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:0 24px 24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr;padding:0 14px 20px}header{padding:14px}}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#EFE6D5;border:1px solid var(--bd);color:var(--a2)}
+.hist{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto}
+.hist button{text-align:left;cursor:pointer;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:#fffdf9;color:var(--tx);font:500 14px Inter,sans-serif;transition:transform .2s,box-shadow .2s}
+.hist button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(122,98,75,.18)}
+.hist small{display:block;color:var(--tx2)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+iframe{width:100%;height:540px;border:1px solid var(--bd);border-radius:14px;background:#fff}
+.expl h3{margin-top:16px;color:var(--a2)}
+.expl ul{padding-left:20px;margin:6px 0}
+#empty{text-align:center;padding:60px 20px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- HALAMAN 1: AUTENTIKASI -->
+<main id="auth">
+  <div class="card">
+    <h1>PRAKTIKA</h1>
+    <p class="muted">Ubah foto LKPD menjadi simulasi laboratorium (IPA) atau video animasi (IPS). Riwayatmu tersimpan di akun.</p>
+    <div class="tabs">
+      <button class="on" data-tab="login">Masuk</button>
+      <button data-tab="reg">Daftar</button>
+      <button data-tab="reset">Lupa Sandi</button>
+    </div>
+
+    <form id="login" class="pane">
+      <label>Email</label><input type="email" name="email" required autocomplete="email">
+      <label>Password</label><input type="password" name="password" required autocomplete="current-password">
+      <button class="btn full">Masuk</button>
+    </form>
+
+    <form id="reg" class="pane" hidden>
+      <label>Username</label><input name="username" required maxlength="30" autocomplete="nickname">
+      <label>Email aktif</label><input type="email" name="email" required autocomplete="email">
+      <label>Password (minimal 6 karakter)</label><input type="password" name="password" required minlength="6" autocomplete="new-password">
+      <button class="btn full">Buat Akun Baru</button>
+    </form>
+
+    <form id="reset" class="pane" hidden>
+      <label>Email terdaftar</label><input type="email" name="email" required autocomplete="email">
+      <button class="btn full">Kirim Link Reset Password</button>
+    </form>
+    <div id="msg" role="status"></div>
+  </div>
+</main>
+
+<!-- HALAMAN 2: RUANG KERJA -->
+<div id="app" hidden>
+  <header>
+    <span class="logo">PRAKTIKA</span>
+    <span>Selamat datang kembali, <b id="who"></b></span>
+    <button class="btn ghost" id="logout">Keluar</button>
+  </header>
+
+  <div class="grid">
+    <aside>
+      <section class="card">
+        <h2>Pindai Tugas (LKPD)</h2>
+        <label>Foto LKPD / soal studi kasus</label>
+        <input type="file" id="file" accept="image/jpeg,image/png">
+        <label>Mata pelajaran</label>
+        <select id="mapel">
+          <option value="auto">Deteksi otomatis</option>
+          <option value="IPA">IPA (simulasi lab)</option>
+          <option value="IPS">IPS (video animasi)</option>
+        </select>
+        <button class="btn full" id="go">Bangun Visualisasi</button>
+        <div id="status" class="muted" role="status" style="margin-top:10px"></div>
+      </section>
+
+      <section class="card">
+        <h2>Riwayat Belajar</h2>
+        <div id="hist" class="hist"><span class="muted">Belum ada riwayat.</span></div>
+      </section>
+    </aside>
+
+    <section>
+      <div id="empty" class="card">
+        <h2>Mulai dari selembar LKPD</h2>
+        <p class="muted">Unggah atau foto LKPD di panel kiri, lalu tekan “Bangun Visualisasi”. Atau pilih materi dari riwayat.</p>
+      </div>
+
+      <div id="view" hidden>
+        <div class="card">
+          <div class="top">
+            <div><h2 id="judul"></h2><span class="badge" id="tag"></span></div>
+            <button class="btn" id="dl">Unduh Offline (.html)</button>
+          </div>
+          <iframe id="frame" sandbox="allow-scripts" title="Visualisasi interaktif"></iframe>
+        </div>
+        <div class="card expl" id="expl"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* ====== KONFIGURASI SUPABASE (sudah terisi) ====== */
+const SUPABASE_URL = 'https://amegagncyfzqdnrkakzh.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_01e5MTmRUSS_Oqqgb4rgdQ_NBWEgupx';
+/* ================================================= */
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = s => document.querySelector(s);
+let imgData = null, current = null;
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function say(t, err){ const m = $('#msg'); m.textContent = t; m.style.color = err ? '#a4402f' : 'var(--tx2)'; }
+
+/* ---------- Tab autentikasi ---------- */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== b.dataset.tab);
+  say('');
+});
+const val = (f, n) => f.elements[n].value.trim();
+
+$('#login').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: val(e.target,'email'), password: e.target.elements.password.value });
+  if (error) say('Email atau password salah.', true);
+};
+$('#reg').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.elements.password.value.length < 6) return say('Password minimal 6 karakter.', true);
+  const { data, error } = await sb.auth.signUp({
+    email: val(f,'email'), password: f.elements.password.value,
+    options: { data: { username: val(f,'username') } }
+  });
+  if (error) return say(error.message, true);
+  if (!data.session) say('Akun dibuat. Cek email untuk konfirmasi, lalu masuk.');
+};
+$('#reset').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.resetPasswordForEmail(val(e.target,'email'), { redirectTo: location.origin + location.pathname });
+  say(error ? error.message : 'Link reset password sudah dikirim ke email kamu.', !!error);
+};
+$('#logout').onclick = () => sb.auth.signOut();
+
+/* ---------- Sesi ---------- */
+sb.auth.onAuthStateChange((ev, session) => {
+  if (ev === 'PASSWORD_RECOVERY') {
+    const p = prompt('Masukkan kata sandi baru (minimal 6 karakter):');
+    if (p && p.length >= 6) sb.auth.updateUser({ password: p }).then(({ error }) => alert(error ? error.message : 'Kata sandi diperbarui.'));
+  }
+  $('#auth').hidden = !!session;
+  $('#app').hidden = !session;
+  if (session) {
+    $('#who').textContent = session.user.user_metadata?.username || session.user.email;
+    setTimeout(loadHistory, 0);
+  }
+});
+
+/* ---------- Foto LKPD (diperkecil agar hemat kuota) ---------- */
+$('#file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const i = new Image();
+  i.onload = () => {
+    const k = Math.min(1, 1400 / Math.max(i.width, i.height)), c = document.createElement('canvas');
+    c.width = i.width * k; c.height = i.height * k;
+    c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+    imgData = c.toDataURL('image/jpeg', .85).split(',')[1];
+    $('#status').textContent = 'Foto siap: ' + f.name;
+  };
+  i.src = URL.createObjectURL(f);
+};
+
+/* ---------- Bangun visualisasi ---------- */
+$('#go').onclick = async () => {
+  if (!imgData) return $('#status').textContent = 'Pilih foto LKPD terlebih dahulu.';
+  const btn = $('#go'); btn.disabled = true;
+  $('#status').textContent = 'Membaca LKPD dan membangun visualisasi… (sekitar 1 menit)';
+  try {
+    const { data, error } = await sb.functions.invoke('generate', { body: { image: imgData, subject: $('#mapel').value } });
+    if (error) throw error;
+    if (data.error) throw new Error(data.error);
+    const row = { judul: data.judul, mapel: data.mapel, html: data.html, penjelasan: data.penjelasan };
+    const { data: saved } = await sb.from('riwayat').insert(row).select().single();
+    render(saved || row);
+    loadHistory();
+    $('#status').textContent = 'Selesai dan tersimpan di riwayat.';
+  } catch (err) {
+    $('#status').textContent = 'Gagal: ' + (err.message || err) + '. Coba lagi.';
+  }
+  btn.disabled = false;
+};
+
+/* ---------- Tampilan ---------- */
+function md(t) {
+  let h = '', ul = false;
+  for (const raw of (t || '').split('\n')) {
+    const l = esc(raw).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const li = l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/);
+    if (li) { if (!ul) { h += '<ul>'; ul = true; } h += '<li>' + li[1] + '</li>'; continue; }
+    if (ul) { h += '</ul>'; ul = false; }
+    if (/^#{1,3}\s/.test(l)) h += '<h3>' + l.replace(/^#+\s/, '') + '</h3>';
+    else if (l.trim()) h += '<p>' + l + '</p>';
+  }
+  return h + (ul ? '</ul>' : '');
+}
+
+function render(r) {
+  current = r;
+  $('#empty').hidden = true; $('#view').hidden = false;
+  $('#judul').textContent = r.judul;
+  $('#tag').textContent = r.mapel;
+  $('#frame').srcdoc = r.html;
+  $('#expl').innerHTML = md(r.penjelasan);
+  $('#view').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ---------- Riwayat ---------- */
+async function loadHistory() {
+  const { data } = await sb.from('riwayat').select('id,judul,mapel,created_at').order('created_at', { ascending: false });
+  const box = $('#hist'); box.textContent = '';
+  if (!data?.length) { box.innerHTML = '<span class="muted">Belum ada riwayat.</span>'; return; }
+  data.forEach(r => {
+    const b = document.createElement('button');
+    b.innerHTML = '<span class="badge">' + esc(r.mapel) + '</span> ' + esc(r.judul) +
+      '<small>' + new Date(r.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + '</small>';
+    b.onclick = async () => {
+      const { data: full } = await sb.from('riwayat').select('*').eq('id', r.id).single();
+      if (full) render(full);
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- Unduh offline ---------- */
+$('#dl').onclick = () => {
+  if (!current) return;
+  const ex = '<section style="font-family:system-ui,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#3A3128;line-height:1.6">' + md(current.penjelasan) + '</section>';
+  const html = current.html.includes('</body>') ? current.html.replace('</body>', () => ex + '</body>') : current.html + ex;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  a.download = 'praktika-' + current.judul.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+</script>
+</body>
+</html>
