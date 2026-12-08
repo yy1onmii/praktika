@@ -1,4 +1,3 @@
-
 /* =================================
    PRAKTIKA — MAIN STYLESHEET
 ================================= */
@@ -849,7 +848,16 @@ p {
   .panel {
     padding: 19px;
   }
+   
+#usernameGroup {
+  display: block;
+  width: 100%;
+}
 
+#usernameGroup input {
+  width: 100%;
+  box-sizing: border-box;
+}
   .auth-card {
     padding: 27px 22px;
   }
