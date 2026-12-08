@@ -1,527 +1,184 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#FAF6EE">
-
-  <title>PRAKTIKA - Pembelajaran Interaktif</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRAKTIKA — Platform Rekayasa Aplikasi Kreatif Berbasis Visi Komputer & AI</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
 
-  <!-- =========================
-       AUTHENTICATION
-  ========================== -->
-
-  <section id="authSection" class="auth-section">
-
-    <div class="auth-card">
-
-      <div class="brand">
-        <div class="brand-logo">P</div>
-        <span>PRAKTIKA</span>
+  <!-- HALAMAN 1: GERBANG AUTENTIKASI -->
+  <main id="auth-page" class="auth-container">
+    <div class="glass-card auth-card fade-up">
+      <div class="brand-header">
+        <div class="logo-badge">P</div>
+        <h1>PRAKTIKA</h1>
+        <p class="subtitle">Laboratorium Virtual IPA & Animasi Kontekstual IPS Berbasis AI</p>
       </div>
 
-      <div class="auth-heading">
-        <h1 id="authTitle">Selamat Datang</h1>
-        <p id="authDescription">
-          Login untuk melanjutkan pengalaman belajar interaktif.
-        </p>
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-tab="login">Masuk</button>
+        <button class="tab-btn" data-tab="register">Daftar</button>
+        <button class="tab-btn" data-tab="reset">Lupa Sandi</button>
       </div>
 
-      <form id="authForm">
+      <div id="auth-alert" class="alert hidden"></div>
 
-        <!-- USERNAME -->
-        <div class="form-group" id="usernameGroup" style="display:none;">
-
-          <label for="username">Username</label>
-
-          <input
-            type="text"
-            id="username"
-            name="username"
-            placeholder="Masukkan username"
-            autocomplete="username"
-          >
-
-        </div>
-
-        <!-- EMAIL -->
+      <!-- Form Login -->
+      <form id="form-login" class="auth-form">
         <div class="form-group">
-
-          <label for="email">Email</label>
-
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="Masukkan email"
-            autocomplete="email"
-            required
-          >
-
+          <label for="login-email">Email Terdaftar</label>
+          <input type="email" id="login-email" placeholder="siswa@sekolah.sch.id" required />
         </div>
-
-        <!-- PASSWORD -->
         <div class="form-group">
-
-          <label for="password">Password</label>
-
-          <input
-            type="password"
-            id="password"
-            name="password"
-            placeholder="Masukkan password"
-            autocomplete="current-password"
-            minlength="6"
-            required
-          >
-
+          <label for="login-password">Kata Sandi</label>
+          <input type="password" id="login-password" placeholder="Minimal 6 karakter" required />
         </div>
-
-        <button
-          type="submit"
-          id="authButton"
-          class="primary-button"
-        >
-          Login
-        </button>
-
-        <p id="authMessage" class="auth-message"></p>
-
+        <button type="submit" class="btn-primary full-width">Masuk ke Ruang Kerja</button>
       </form>
 
-      <div class="auth-links">
+      <!-- Form Register -->
+      <form id="form-register" class="auth-form hidden">
+        <div class="form-group">
+          <label for="reg-username">Username (Nama Panggilan)</label>
+          <input type="text" id="reg-username" placeholder="Contoh: Raka" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Aktif</label>
+          <input type="email" id="reg-email" placeholder="raka@sekolah.sch.id" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Kata Sandi</label>
+          <input type="password" id="reg-password" minlength="6" placeholder="Minimal 6 karakter" required />
+        </div>
+        <button type="submit" class="btn-primary full-width">Buat Akun Baru</button>
+      </form>
 
-        <button type="button" id="switchAuth">
-          Belum punya akun? Daftar
-        </button>
-
-        <button type="button" id="resetPassword">
-          Lupa password?
-        </button>
-
-      </div>
-
+      <!-- Form Reset Password Langsung di Web -->
+      <form id="form-reset" class="auth-form hidden">
+        <div class="form-group">
+          <label for="reset-email">Email Terdaftar</label>
+          <input type="email" id="reset-email" placeholder="Masukkan email akunmu" required />
+        </div>
+        <div class="form-group">
+          <label for="reset-new-password">Kata Sandi Baru</label>
+          <input type="password" id="reset-new-password" minlength="6" placeholder="Minimal 6 karakter baru" required />
+        </div>
+        <div class="form-group">
+          <label for="reset-confirm-password">Konfirmasi Kata Sandi Baru</label>
+          <input type="password" id="reset-confirm-password" minlength="6" placeholder="Ulangi kata sandi baru" required />
+        </div>
+        <button type="submit" class="btn-primary full-width">Perbarui Kata Sandi Sekarang</button>
+      </form>
     </div>
+  </main>
 
-  </section>
-
-
-  <!-- =========================
-       MAIN APPLICATION
-  ========================== -->
-
-  <section id="appSection" class="app-section" style="display:none;">
-
-    <!-- SIDEBAR -->
-
-    <aside id="sidebar" class="sidebar">
-
-      <div class="sidebar-brand">
-
-        <div class="brand-logo">P</div>
-
-        <span>PRAKTIKA</span>
-
-      </div>
-
-      <div class="user-profile">
-
-        <div id="userAvatar" class="user-avatar">
-          P
-        </div>
-
-        <div class="user-information">
-
-          <strong id="displayUsername">
-            Pengguna
-          </strong>
-
-          <small>Pelajar PRAKTIKA</small>
-
-        </div>
-
-      </div>
-
-      <nav class="sidebar-navigation">
-
-        <button
-          type="button"
-          class="nav-item active"
-          data-page="workspace"
-        >
-          <span>✦</span>
-          Workspace
-        </button>
-
-        <button
-          type="button"
-          class="nav-item"
-          data-page="history"
-        >
-          <span>◷</span>
-          Riwayat Pembelajaran
-        </button>
-
-      </nav>
-
-      <div class="sidebar-bottom">
-
-        <button
-          type="button"
-          id="logoutButton"
-          class="logout-button"
-        >
-          Keluar dari Akun
-        </button>
-
-      </div>
-
-    </aside>
-
-
-    <!-- MAIN CONTENT -->
-
-    <main class="main-content">
-
-      <header class="topbar">
-
+  <!-- HALAMAN 2: RUANG KERJA UTAMA -->
+  <section id="workspace-page" class="workspace-wrapper hidden">
+    <header class="glass-card top-header fade-up">
+      <div class="header-left">
+        <div class="logo-badge small">P</div>
         <div>
-          <p class="topbar-label">PLATFORM PEMBELAJARAN INTERAKTIF</p>
-          <h2 id="pageTitle">Workspace</h2>
+          <span class="brand-title">PRAKTIKA</span>
+          <span class="greeting" id="user-greeting">Selamat datang kembali, Siswa</span>
+        </div>
+      </div>
+      <button id="btn-logout" class="btn-secondary">Keluar (Logout)</button>
+    </header>
+
+    <div class="workspace-grid">
+      <!-- Kolom Kiri: Panel Kontrol & Riwayat (320px) -->
+      <aside class="sidebar-panel">
+        <div class="glass-card panel-box fade-up">
+          <h2>Pemindai Tugas (LKPD)</h2>
+          <p class="hint-text">Unggah foto LKPD atau soal studi kasus untuk diubah menjadi simulasi interaktif.</p>
+
+          <div class="form-group">
+            <label for="gemini-api-key">Gemini API Key (Opsional untuk Foto Baru)</label>
+            <input type="password" id="gemini-api-key" placeholder="Tempel AIzaSy... dari Google AI Studio" />
+            <small class="api-note">Tersimpan aman di browsermu. Kosongkan jika memakai preset demo.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="lkpd-file" class="file-upload-box">
+              <span id="file-label-text">Pilih Foto LKPD (JPG/PNG)</span>
+              <input type="file" id="lkpd-file" accept="image/*" />
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="subject-mode">Rumpun Mata Pelajaran</label>
+            <select id="subject-mode">
+              <option value="auto">Deteksi Otomatis (AI)</option>
+              <option value="IPA">IPA (Simulasi Laboratorium)</option>
+              <option value="IPS">IPS (Animasi Kontekstual)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="topic-preset">Preset Demo (Jika Tanpa API Key)</label>
+            <select id="topic-preset">
+              <option value="ipa-bandul">IPA: Ayunan Bandul Sederhana (Fisika)</option>
+              <option value="ipa-ohm">IPA: Hukum Ohm & Rangkaian Listrik</option>
+              <option value="ips-pasar">IPS: Keseimbangan Pasar & Kurva Permintaan</option>
+              <option value="ips-jalur">IPS: Jalur Perdagangan Rempah Nusantara</option>
+            </select>
+          </div>
+
+          <button id="btn-generate" class="btn-primary full-width">
+            <span id="btn-generate-text">Bangun Visualisasi</span>
+          </button>
+
+          <div id="loading-indicator" class="loading-box hidden">
+            <div class="spinner"></div>
+            <span id="loading-text">Memindai struktur soal & merakit simulasi...</span>
+          </div>
         </div>
 
-      </header>
+        <div class="glass-card panel-box fade-up">
+          <h2>Riwayat Belajar</h2>
+          <div id="history-list" class="history-list">
+            <p class="empty-history">Belum ada riwayat praktikum.</p>
+          </div>
+        </div>
+      </aside>
 
-
-      <!-- =========================
-           WORKSPACE PAGE
-      ========================== -->
-
-      <section id="workspacePage" class="page-content">
-
-        <div class="welcome-section">
-
-          <p class="section-eyebrow">
-            SELAMAT DATANG DI PRAKTIKA
-          </p>
-
-          <h1>
-            Belajar lebih mudah,
-            <span>bereksplorasi lebih jauh.</span>
-          </h1>
-
-          <p>
-            Ubah LKPD menjadi pengalaman pembelajaran
-            interaktif dengan bantuan kecerdasan artifisial.
-          </p>
-
+      <!-- Kolom Kanan: Ruang Visualisasi Interaktif -->
+      <main class="main-canvas-area">
+        <div id="empty-state" class="glass-card empty-state-card fade-up">
+          <div class="empty-icon">🔬</div>
+          <h2>Siap Memulai Eksperimen Virtual</h2>
+          <p>Unggah foto lembar kerja (LKPD) di panel kiri atau pilih preset demo untuk menampilkan simulasi praktikum IPA atau animasi studi kasus IPS.</p>
         </div>
 
-
-        <div class="workspace-grid">
-
-          <!-- UPLOAD PANEL -->
-
-          <section class="panel upload-panel">
-
-            <div class="panel-heading">
-
-              <div>
-                <h2>Unggah LKPD</h2>
-
-                <p>
-                  Masukkan gambar lembar kerja yang ingin
-                  kamu pelajari.
-                </p>
-              </div>
-
+        <div id="active-view" class="active-view hidden">
+          <div class="glass-card visual-header fade-up">
+            <div>
+              <span id="active-badge" class="category-badge">IPA</span>
+              <h2 id="active-title">Judul Materi Praktikum</h2>
             </div>
-
-
-            <!-- UPLOAD AREA -->
-
-            <div id="uploadArea" class="upload-area">
-
-              <div class="upload-icon">↑</div>
-
-              <h3>Unggah gambar LKPD</h3>
-
-              <p>
-                Pilih gambar dari perangkat atau kamera.
-              </p>
-
-              <span>JPG, PNG, atau WebP · Maksimal 5 MB</span>
-
-              <button
-                type="button"
-                class="secondary-button"
-              >
-                Pilih Gambar
-              </button>
-
-            </div>
-
-
-            <input
-              type="file"
-              id="fileInput"
-              accept="image/jpeg,image/png,image/webp"
-              hidden
-            >
-
-
-            <!-- IMAGE PREVIEW -->
-
-            <div
-              id="previewContainer"
-              class="preview-container"
-              style="display:none;"
-            >
-
-              <div class="preview-heading">
-
-                <strong>Pratinjau LKPD</strong>
-
-                <button
-                  type="button"
-                  id="removeImage"
-                  class="remove-image"
-                >
-                  Hapus gambar
-                </button>
-
-              </div>
-
-              <img
-                id="imagePreview"
-                src=""
-                alt="Pratinjau gambar LKPD"
-              >
-
-            </div>
-
-
-            <!-- SUBJECT SELECTION -->
-
-            <div class="form-group subject-group">
-
-              <label for="subjectSelect">
-                Mata Pelajaran
-              </label>
-
-              <select id="subjectSelect">
-
-                <option value="Otomatis">
-                  Deteksi Otomatis
-                </option>
-
-                <option value="IPA">
-                  IPA
-                </option>
-
-                <option value="IPS">
-                  IPS
-                </option>
-
-              </select>
-
-            </div>
-
-
-            <!-- GENERATE BUTTON -->
-
-            <button
-              type="button"
-              id="generateButton"
-              class="primary-button generate-button"
-            >
-              Buat Visualisasi
+            <button id="btn-download-offline" class="btn-primary">
+              Unduh Offline (.html)
             </button>
+          </div>
 
-            <p id="uploadMessage" class="upload-message"></p>
+          <div class="glass-card iframe-container fade-up">
+            <iframe id="visual-frame" title="Kanvas Simulasi PRAKTIKA"></iframe>
+          </div>
 
-
-            <!-- LOADING -->
-
-            <div
-              id="loadingPanel"
-              class="loading-panel"
-              style="display:none;"
-            >
-
-              <div class="loading-spinner"></div>
-
-              <strong>AI sedang menganalisis LKPD...</strong>
-
-              <p>
-                Mohon tunggu, proses ini mungkin memerlukan
-                beberapa saat.
-              </p>
-
-            </div>
-
-          </section>
-
-
-          <!-- RESULT PANEL -->
-
-          <section class="panel result-panel">
-
-            <!-- EMPTY STATE -->
-
-            <div id="emptyState" class="empty-state">
-
-              <div class="empty-icon">✧</div>
-
-              <h2>Ruang Pembelajaranmu</h2>
-
-              <p>
-                Hasil analisis dan visualisasi dari LKPD
-                akan muncul di bagian ini.
-              </p>
-
-            </div>
-
-
-            <!-- RESULT -->
-
-            <div
-              id="resultContainer"
-              class="result-container"
-              style="display:none;"
-            >
-
-              <div class="result-header">
-
-                <span id="resultCategory" class="result-category">
-                  IPA
-                </span>
-
-                <h2 id="resultTitle">
-                  Hasil Pembelajaran
-                </h2>
-
-                <p id="resultDescription"></p>
-
-              </div>
-
-
-              <!-- VISUALIZATION -->
-
-              <div class="result-section">
-
-                <h3>Visualisasi Pembelajaran</h3>
-
-                <div id="visualizationArea"></div>
-
-                <div id="interactionArea"></div>
-
-              </div>
-
-
-              <!-- CONCEPT -->
-
-              <div class="result-section">
-
-                <h3>Konsep Pembelajaran</h3>
-
-                <div id="conceptContent"></div>
-
-              </div>
-
-
-              <!-- STEPS -->
-
-              <div class="result-section">
-
-                <h3>Langkah Pembelajaran</h3>
-
-                <div id="stepsContent"></div>
-
-              </div>
-
-
-              <!-- DISCUSSION -->
-
-              <div class="result-section">
-
-                <h3>Pembahasan</h3>
-
-                <div id="discussionContent"></div>
-
-              </div>
-
-
-              <!-- DOWNLOAD -->
-
-              <button
-                type="button"
-                id="downloadButton"
-                class="primary-button download-button"
-              >
-                Unduh Materi Pembelajaran
-              </button>
-
-            </div>
-
-          </section>
-
+          <div class="glass-card guide-panel fade-up">
+            <h3>Panduan & Penjelasan Konsep</h3>
+            <div id="guide-content" class="guide-grid"></div>
+          </div>
         </div>
-
-      </section>
-
-
-      <!-- =========================
-           HISTORY PAGE
-      ========================== -->
-
-      <section
-        id="historyPage"
-        class="page-content"
-        style="display:none;"
-      >
-
-        <div class="history-heading">
-
-          <p class="section-eyebrow">
-            PEMBELAJARAN TERSIMPAN
-          </p>
-
-          <h1>Riwayat Pembelajaran</h1>
-
-          <p>
-            Temukan kembali hasil pembelajaran yang
-            pernah kamu buat.
-          </p>
-
-        </div>
-
-        <div id="historyContainer"></div>
-
-      </section>
-
-    </main>
-
+      </main>
+    </div>
   </section>
 
-
-  <!-- =========================
-       JAVASCRIPT
-  ========================== -->
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <script src="script.js"></script>
-
+  <script src="app.js"></script>
 </body>
 </html>
