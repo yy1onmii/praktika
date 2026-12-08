@@ -1,23 +1,33 @@
-
 // ==========================================
-// PRAKTIKA — MAIN JAVASCRIPT
+// PRAKTIKA — SUPABASE INTEGRATION
 // ==========================================
 
-// Penyimpanan riwayat dan sesi demo
-const HISTORY_KEY = "praktika_history";
-const SESSION_KEY = "praktika_session";
+const SUPABASE_URL =
+  "https://uobjntrovqrxojmvljtx.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable__NgnyZyQ3a_tCAlOPlGfIQ_GOsN9Gt9";
+
+const { createClient } = supabase;
+
+const db = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let selectedImage = null;
 let currentResult = null;
+let currentUser = null;
 let isRegisterMode = false;
 
 
 // ==========================================
-// ELEMENT REFERENCES
+// ELEMENTS
 // ==========================================
 
 const authSection = document.getElementById("authSection");
 const appSection = document.getElementById("appSection");
+
 const authForm = document.getElementById("authForm");
 const authTitle = document.getElementById("authTitle");
 const authDescription = document.getElementById("authDescription");
@@ -45,35 +55,34 @@ const loadingPanel = document.getElementById("loadingPanel");
 
 const emptyState = document.getElementById("emptyState");
 const resultContainer = document.getElementById("resultContainer");
-
 const historyList = document.getElementById("historyList");
 
 
 // ==========================================
-// AUTHENTICATION — DEMO MODE
+// AUTHENTICATION
 // ==========================================
-
-// Catatan:
-// Ini hanya simulasi tampilan login.
-// Belum merupakan sistem autentikasi sungguhan.
-// Jangan gunakan untuk menyimpan password asli.
 
 function showAuth() {
   authSection.classList.remove("hidden");
   appSection.classList.add("hidden");
 }
 
-function showApp(user) {
+async function showApp(user) {
+  currentUser = user;
+
   authSection.classList.add("hidden");
   appSection.classList.remove("hidden");
 
-  const name = user.username || user.email.split("@")[0];
+  const name =
+    user.user_metadata?.username ||
+    user.email?.split("@")[0] ||
+    "Pengguna";
 
   document.getElementById("displayUsername").textContent = name;
   document.getElementById("userAvatar").textContent =
     name.charAt(0).toUpperCase();
 
-  renderHistory();
+  await renderHistory();
 }
 
 function updateAuthMode() {
@@ -103,7 +112,12 @@ function updateAuthMode() {
 
 switchAuth.addEventListener("click", updateAuthMode);
 
-authForm.addEventListener("submit", function(event) {
+
+// ==========================================
+// REGISTER AND LOGIN
+// ==========================================
+
+authForm.addEventListener("submit", async function(event) {
   event.preventDefault();
 
   const email = emailInput.value.trim();
@@ -112,38 +126,72 @@ authForm.addEventListener("submit", function(event) {
 
   if (password.length < 6) {
     authMessage.textContent =
-      "Password minimal harus 6 karakter.";
+      "Password minimal 6 karakter.";
     return;
   }
 
   if (isRegisterMode && !username) {
     authMessage.textContent =
-      "Silakan masukkan nama pengguna.";
+      "Masukkan nama pengguna.";
     return;
   }
 
-  const user = {
-    email: email,
-    username: isRegisterMode
-      ? username
-      : email.split("@")[0]
-  };
+  authButton.disabled = true;
+  authMessage.textContent = "Memproses...";
 
-  // Hanya menyimpan sesi sementara, bukan password.
-  sessionStorage.setItem(
-    SESSION_KEY,
-    JSON.stringify(user)
-  );
+  try {
+    let result;
 
-  authMessage.textContent = "Berhasil! Membuka PRAKTIKA...";
+    if (isRegisterMode) {
+      result = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            username
+          }
+        }
+      });
 
-  setTimeout(() => {
-    showApp(user);
-    authForm.reset();
-  }, 500);
+      if (result.error) throw result.error;
+
+      if (result.data.session) {
+        authMessage.textContent = "Pendaftaran berhasil!";
+        await showApp(result.data.user);
+        authForm.reset();
+      } else {
+        authMessage.textContent =
+          "Pendaftaran berhasil. Periksa email untuk verifikasi sebelum masuk.";
+      }
+
+    } else {
+      result = await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (result.error) throw result.error;
+
+      authMessage.textContent = "Login berhasil!";
+
+      await showApp(result.data.user);
+      authForm.reset();
+    }
+
+  } catch (error) {
+    authMessage.textContent =
+      error.message || "Terjadi kesalahan.";
+  } finally {
+    authButton.disabled = false;
+  }
 });
 
-resetPassword.addEventListener("click", function() {
+
+// ==========================================
+// RESET PASSWORD
+// ==========================================
+
+resetPassword.addEventListener("click", async function() {
   const email = emailInput.value.trim();
 
   if (!email) {
@@ -152,14 +200,39 @@ resetPassword.addEventListener("click", function() {
     return;
   }
 
-  authMessage.textContent =
-    "Fitur reset password tersedia setelah Supabase dihubungkan.";
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo: window.location.origin
+      }
+    );
+
+    if (error) throw error;
+
+    authMessage.textContent =
+      "Tautan reset password telah diminta. Periksa email kamu.";
+
+  } catch (error) {
+    authMessage.textContent = error.message;
+  }
 });
 
-logoutButton.addEventListener("click", function() {
-  sessionStorage.removeItem(SESSION_KEY);
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
+logoutButton.addEventListener("click", async function() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  currentUser = null;
   currentResult = null;
-  selectedImage = null;
 
   showAuth();
 });
@@ -174,10 +247,7 @@ fileInput.addEventListener("change", function(event) {
 
   if (!file) return;
 
-  const allowedTypes = [
-    "image/jpeg",
-    "image/png"
-  ];
+  const allowedTypes = ["image/jpeg", "image/png"];
 
   if (!allowedTypes.includes(file.type)) {
     uploadMessage.textContent =
@@ -186,9 +256,7 @@ fileInput.addEventListener("change", function(event) {
     return;
   }
 
-  const maxSize = 10 * 1024 * 1024;
-
-  if (file.size > maxSize) {
+  if (file.size > 10 * 1024 * 1024) {
     uploadMessage.textContent =
       "Ukuran gambar maksimal 10 MB.";
     fileInput.value = "";
@@ -197,9 +265,7 @@ fileInput.addEventListener("change", function(event) {
 
   selectedImage = file;
 
-  const imageURL = URL.createObjectURL(file);
-
-  imagePreview.src = imageURL;
+  imagePreview.src = URL.createObjectURL(file);
 
   previewContainer.classList.remove("hidden");
   uploadArea.classList.add("hidden");
@@ -229,18 +295,17 @@ removeImage.addEventListener("click", function() {
 // ==========================================
 
 const navButtons = document.querySelectorAll(".nav-item");
-
 const workspacePage = document.getElementById("workspacePage");
 const historyPage = document.getElementById("historyPage");
 const pageTitle = document.getElementById("pageTitle");
 
 navButtons.forEach(button => {
-  button.addEventListener("click", function() {
+  button.addEventListener("click", async function() {
     const page = this.dataset.page;
 
-    navButtons.forEach(item => {
-      item.classList.remove("active");
-    });
+    navButtons.forEach(item =>
+      item.classList.remove("active")
+    );
 
     this.classList.add("active");
 
@@ -255,55 +320,140 @@ navButtons.forEach(button => {
       historyPage.classList.remove("hidden");
       pageTitle.textContent = "Riwayat";
 
-      renderHistory();
+      await renderHistory();
     }
   });
 });
 
 
 // ==========================================
-// AI VISUALIZATION
+// SAVE HISTORY TO SUPABASE
 // ==========================================
 
-// Fungsi ini menjadi tempat integrasi AI nantinya.
-// Saat ini belum ada layanan AI yang terhubung.
+async function saveHistory(data) {
+  if (!currentUser) return;
 
-generateButton.addEventListener("click", async function() {
-  if (!selectedImage) {
+  const record = {
+    user_id: currentUser.id,
+    title: data.title || "Pembelajaran Baru",
+    subject: data.subject || "Materi",
+    description: data.description || "",
+    concept: data.concept || "",
+    steps: data.steps || [],
+    discussion: data.discussion || "",
+    visualization: {
+      html: data.visualization || "",
+      interaction: data.interaction || ""
+    }
+  };
+
+  const { error } = await db
+    .from("learning_history")
+    .insert(record);
+
+  if (error) {
+    console.error("Gagal menyimpan riwayat:", error);
     uploadMessage.textContent =
-      "Silakan unggah gambar LKPD terlebih dahulu.";
+      "Hasil tampil, tetapi riwayat gagal disimpan.";
+  }
+
+  await renderHistory();
+}
+
+
+// ==========================================
+// GET HISTORY FROM SUPABASE
+// ==========================================
+
+async function renderHistory() {
+  if (!currentUser) return;
+
+  historyList.innerHTML = "<p>Memuat riwayat...</p>";
+
+  const { data, error } = await db
+    .from("learning_history")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    historyList.textContent =
+      "Gagal memuat riwayat: " + error.message;
     return;
   }
 
-  const subject = document.getElementById(
-    "subjectSelect"
-  ).value;
+  if (!data || data.length === 0) {
+    historyList.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-illustration">◷</div>
+        <h3>Belum ada riwayat</h3>
+        <p>Hasil pembelajaranmu akan tersimpan di sini.</p>
+      </div>
+    `;
+    return;
+  }
 
-  uploadMessage.textContent =
-    "Integrasi AI belum diaktifkan. Hubungkan layanan AI terlebih dahulu.";
+  historyList.innerHTML = data.map(item => `
+    <div class="history-item">
+      <div>
+        <h4>${escapeHTML(item.title)}</h4>
+        <p>
+          ${escapeHTML(item.subject)}
+          · ${new Date(item.created_at).toLocaleDateString("id-ID")}
+        </p>
+      </div>
+      <button
+        type="button"
+        data-history-id="${item.id}"
+        class="history-open-button"
+      >
+        Lihat
+      </button>
+    </div>
+  `).join("");
 
-  // Belum mengirim gambar ke server atau AI.
-  // Fungsi generateVisualization() akan ditambahkan
-  // setelah endpoint AI dibuat.
-});
+  historyList.querySelectorAll(".history-open-button")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        const item = data.find(
+          entry => entry.id === button.dataset.historyId
+        );
+
+        if (!item) return;
+
+        const savedVisualization = item.visualization || {};
+
+        const result = {
+          title: item.title,
+          subject: item.subject,
+          description: item.description,
+          concept: item.concept,
+          steps: item.steps,
+          discussion: item.discussion,
+          visualization: savedVisualization.html || "",
+          interaction: savedVisualization.interaction || ""
+        };
+
+        renderResult(result);
+
+        historyPage.classList.add("hidden");
+        workspacePage.classList.remove("hidden");
+
+        navButtons.forEach(nav =>
+          nav.classList.toggle(
+            "active",
+            nav.dataset.page === "workspace"
+          )
+        );
+
+        pageTitle.textContent = "Workspace";
+      });
+    });
+}
 
 
 // ==========================================
 // RENDER RESULT
 // ==========================================
-
-// Format data hasil AI yang nantinya digunakan:
-//
-// {
-//   title: "Judul materi",
-//   subject: "IPA",
-//   description: "Deskripsi materi",
-//   visualization: "<div>...</div>",
-//   interaction: "<div>...</div>",
-//   concept: "Penjelasan konsep",
-//   steps: ["Langkah 1", "Langkah 2"],
-//   discussion: "Pembahasan"
-// }
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -315,14 +465,14 @@ function escapeHTML(value) {
   })[char]);
 }
 
-function renderResult(data) {
+async function renderResult(data) {
   currentResult = data;
 
   emptyState.classList.add("hidden");
   resultContainer.classList.remove("hidden");
 
   document.getElementById("resultCategory").textContent =
-    escapeHTML(data.subject || "Materi");
+    data.subject || "Materi";
 
   document.getElementById("resultTitle").textContent =
     data.title || "Hasil Pembelajaran";
@@ -330,8 +480,6 @@ function renderResult(data) {
   document.getElementById("resultDescription").textContent =
     data.description || "";
 
-  // Konten HTML hanya boleh berasal dari template
-  // visualisasi yang dibuat dan dipercaya oleh aplikasi.
   document.getElementById("visualizationArea").innerHTML =
     data.visualization || "";
 
@@ -351,79 +499,32 @@ function renderResult(data) {
   document.getElementById("discussionContent").textContent =
     data.discussion || "";
 
-  saveHistory(data);
+  await saveHistory(data);
 }
 
 
 // ==========================================
-// SAVE HISTORY
+// AI GENERATION PLACEHOLDER
 // ==========================================
 
-function getHistory() {
-  try {
-    return JSON.parse(
-      localStorage.getItem(HISTORY_KEY) || "[]"
-    );
-  } catch {
-    return [];
-  }
-}
-
-function saveHistory(data) {
-  const history = getHistory();
-
-  const item = {
-    id: Date.now(),
-    title: data.title || "Pembelajaran Baru",
-    subject: data.subject || "Materi",
-    description: data.description || "",
-    date: new Date().toLocaleString("id-ID")
-  };
-
-  history.unshift(item);
-
-  // Maksimal 50 riwayat
-  localStorage.setItem(
-    HISTORY_KEY,
-    JSON.stringify(history.slice(0, 50))
-  );
-
-  renderHistory();
-}
-
-function renderHistory() {
-  const history = getHistory();
-
-  if (!history.length) {
-    historyList.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-illustration">◷</div>
-        <h3>Belum ada riwayat</h3>
-        <p>Hasil pembelajaranmu akan tersimpan di sini.</p>
-      </div>
-    `;
+generateButton.addEventListener("click", async function() {
+  if (!selectedImage) {
+    uploadMessage.textContent =
+      "Unggah gambar LKPD terlebih dahulu.";
     return;
   }
 
-  historyList.innerHTML = history.map(item => `
-    <div class="history-item">
-      <div>
-        <h4>${escapeHTML(item.title)}</h4>
-        <p>
-          ${escapeHTML(item.subject)}
-          · ${escapeHTML(item.date)}
-        </p>
-      </div>
-      <span class="category-tag">
-        ${escapeHTML(item.subject)}
-      </span>
-    </div>
-  `).join("");
-}
+  uploadMessage.textContent =
+    "Fitur AI belum dihubungkan.";
+
+  // Nanti fungsi ini akan mengirim gambar ke
+  // backend AI yang aman, bukan langsung ke API
+  // menggunakan secret key di browser.
+});
 
 
 // ==========================================
-// DOWNLOAD STANDALONE HTML
+// DOWNLOAD HTML
 // ==========================================
 
 document.getElementById("downloadButton")
@@ -442,7 +543,7 @@ document.getElementById("downloadButton")
         ).join("")
       : "";
 
-    const standaloneHTML = `
+    const html = `
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -466,42 +567,36 @@ section {
   padding: 22px;
   border-radius: 14px;
   margin: 18px 0;
-  border: 1px solid #E2D6C1;
 }
-h1, h2 { color: #7A624B; }
 </style>
 </head>
 <body>
 <main>
-  <h1>${escapeHTML(data.title)}</h1>
-  <p>${escapeHTML(data.description)}</p>
-
-  <section>
-    <h2>Visualisasi</h2>
-    ${data.visualization || ""}
-    ${data.interaction || ""}
-  </section>
-
-  <section>
-    <h2>Konsep Pembelajaran</h2>
-    <p>${escapeHTML(data.concept)}</p>
-  </section>
-
-  <section>
-    <h2>Langkah Pembelajaran</h2>
-    <ol>${steps}</ol>
-  </section>
-
-  <section>
-    <h2>Fakta dan Pembahasan</h2>
-    <p>${escapeHTML(data.discussion)}</p>
-  </section>
+<h1>${escapeHTML(data.title)}</h1>
+<p>${escapeHTML(data.description)}</p>
+<section>
+<h2>Visualisasi</h2>
+${data.visualization || ""}
+${data.interaction || ""}
+</section>
+<section>
+<h2>Konsep Pembelajaran</h2>
+<p>${escapeHTML(data.concept)}</p>
+</section>
+<section>
+<h2>Langkah Pembelajaran</h2>
+<ol>${steps}</ol>
+</section>
+<section>
+<h2>Fakta dan Pembahasan</h2>
+<p>${escapeHTML(data.discussion)}</p>
+</section>
 </main>
 </body>
 </html>`;
 
     const blob = new Blob(
-      [standaloneHTML],
+      [html],
       { type: "text/html;charset=utf-8" }
     );
 
@@ -517,18 +612,29 @@ h1, h2 { color: #7A624B; }
 
 
 // ==========================================
-// INITIALIZATION
+// INITIALIZE SESSION
 // ==========================================
 
-const savedSession = sessionStorage.getItem(SESSION_KEY);
+async function initializeApp() {
+  showAuth();
 
-if (savedSession) {
-  try {
-    showApp(JSON.parse(savedSession));
-  } catch {
-    sessionStorage.removeItem(SESSION_KEY);
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  if (data.session) {
+    await showApp(data.session.user);
+  }
+}
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
     showAuth();
   }
-} else {
-  showAuth();
-}
+});
+
+initializeApp();
