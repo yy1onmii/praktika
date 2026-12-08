@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRAKTIKA — Laboratorium Virtual AI</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #FAF6EE 0%, #EFE6D5 50%, #E6D9C3 100%);
+      --card-bg: rgba(255, 253, 249, 0.88);
+      --text-main: #3A3128;
+      --text-muted: #786A5B;
+      --accent: #8C735B;
+      --accent-hover: #6E5843;
+      --border: #E2D6C1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px; }
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(74, 60, 46, 0.06);
+      animation: fadeUp 0.5s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #967D64, #7A624B);
+      color: #FFFDF9;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 4px 14px rgba(122, 98, 75, 0.25);
+      width: 100%;
+    }
+    .btn:hover {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow: 0 8px 20px rgba(110, 88, 67, 0.35);
+      background: linear-gradient(135deg, #826A52, #634E3A);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-outline {
+      background: #FFFDF9;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .btn-outline:hover { background: #F5EFE4; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      margin: 8px 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFDF9;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      transition: border 0.2s;
+    }
+    input:focus { border-color: var(--accent); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; background: #EFE7D6; padding: 5px; border-radius: 12px; }
+    .tab {
+      flex: 1; padding: 9px; text-align: center; border-radius: 9px; cursor: pointer;
+      font-size: 13px; font-weight: 600; color: var(--text-muted); transition: all 0.25s;
+    }
+    .tab.active { background: #FFFDF9; color: var(--text-main); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .hidden { display: none !important; }
+    .grid-lab { display: grid; grid-template-columns: 320px 1fr; gap: 22px; margin-top: 20px; }
+    @media (max-width: 820px) { .grid-lab { grid-template-columns: 1fr; } }
+    .riwayat-item {
+      padding: 10px 14px; border-radius: 10px; background: #F7F1E5; margin-bottom: 8px;
+      cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; border: 1px solid transparent;
+    }
+    .riwayat-item:hover { border-color: var(--accent); transform: translateX(4px); }
+    iframe { width: 100%; height: 520px; border: 1px solid var(--border); border-radius: 14px; background: #FFFDF9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HALAMAN AWAL: LOGIN / DAFTAR / RESET PASSWORD -->
+    <div id="auth-section" style="max-width: 440px; margin: 40px auto;">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <h1 style="font-size: 32px; letter-spacing: -0.5px; color: #3A3128;">🌿 PRAKTIKA</h1>
+        <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Laboratorium Sains Virtual Berbasis Pemindaian LKPD</p>
+      </div>
+      <div class="glass-card">
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab('login', this)">Masuk</div>
+          <div class="tab" onclick="switchTab('daftar', this)">Daftar</div>
+          <div class="tab" onclick="switchTab('reset', this)">Lupa Sandi</div>
+        </div>
+
+        <div id="form-login">
+          <label style="font-size:13px; font-weight:500;">Email</label>
+          <input type="email" id="login-email" placeholder="nama@email.com" />
+          <label style="font-size:13px; font-weight:500;">Password</label>
+          <input type="password" id="login-pw" placeholder="••••••••" />
+          <button class="btn" onclick="handleLogin()">Masuk ke Laboratorium</button>
+          <div style="text-align:center; margin: 14px 0; font-size: 12px; color: var(--text-muted);">atau</div>
+          <button class="btn btn-outline" onclick="handleGoogleLogin()">🌐 Lanjutkan dengan Google</button>
+        </div>
+
+        <div id="form-daftar" class="hidden">
+          <label style="font-size:13px; font-weight:500;">Username</label>
+          <input type="text" id="reg-user" placeholder="Contoh: RakaSains" />
+          <label style="font-size:13px; font-weight:500;">Email</label>
+          <input type="email" id="reg-email" placeholder="nama@email.com" />
+          <label style="font-size:13px; font-weight:500;">Password (min. 6 karakter)</label>
+          <input type="password" id="reg-pw" placeholder="••••••••" />
+          <button class="btn" onclick="handleRegister()">Buat Akun Baru</button>
+        </div>
+
+        <div id="form-reset" class="hidden">
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Masukkan email terdaftar. Tautan reset password akan dikirim ke kotak masuk Anda.</p>
+          <input type="email" id="reset-email" placeholder="nama@email.com" />
+          <button class="btn" onclick="handleReset()">Kirim Link Reset Password</button>
+        </div>
+        <p id="auth-msg" style="margin-top:14px; font-size:13px; text-align:center; color:#7A4B3A;"></p>
+      </div>
+    </div>
+
+    <!-- HALAMAN UTAMA: LABORATORIUM PRAKTIKA -->
+    <div id="app-section" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h1 style="font-size:26px;">🌿 PRAKTIKA</h1>
+          <p id="user-greeting" style="font-size:14px; color:var(--text-muted);"></p>
+        </div>
+        <button class="btn btn-outline" style="width:auto; padding:9px 18px;" onclick="handleLogout()">🚪 Keluar</button>
+      </div>
+
+      <div class="grid-lab">
+        <div>
+          <div class="glass-card" style="padding:20px; margin-bottom:18px;">
+            <h3 style="font-size:16px; margin-bottom:10px;">📸 Pindai Tugas (LKPD)</h3>
+            <input type="file" id="file-input" accept="image/*" style="padding:8px; font-size:13px;" />
+            <button class="btn" id="btn-generate" onclick="prosesPraktikum()">✨ Bangun Simulasi</button>
+            <p id="status-text" style="font-size:12px; color:var(--text-muted); margin-top:10px;"></p>
+          </div>
+
+          <div class="glass-card" style="padding:20px;">
+            <h3 style="font-size:16px; margin-bottom:12px;">📚 Riwayat Praktikum</h3>
+            <div id="riwayat-list"><p style="font-size:13px; color:var(--text-muted);">Memuat riwayat...</p></div>
+          </div>
+        </div>
+
+        <div class="glass-card" id="workspace-card">
+          <div id="empty-state" style="text-align:center; padding:80px 20px; color:var(--text-muted);">
+            <h3 style="margin-bottom:8px; color:var(--text-main);">Meja Laboratorium Siap</h3>
+            <p style="font-size:14px;">Unggah foto lembar praktikum SMA di sebelah kiri atau pilih dari riwayat tersimpan.</p>
+          </div>
+          <div id="simulasi-view" class="hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+              <h2 id="sim-judul" style="font-size:20px;"></h2>
+              <button class="btn btn-outline" style="width:auto; padding:8px 14px; font-size:13px;" onclick="downloadOffline()">💾 Unduh Offline (.html)</button>
+            </div>
+            <iframe id="sim-frame"></iframe>
+            <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+              <h3 style="font-size:17px; margin-bottom:10px;">📘 Penjelasan Konsep & Panduan</h3>
+              <div id="sim-penjelasan" style="font-size:14px; line-height:1.65; color:#4A3F35;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_KEY = "sb_publishable_01e5MTmRUSS_Oqqgb4rgdQ_NBWEgupx";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let activeHtmlCode = "";
+    let activeTitle = "simulasi";
+
+    function switchTab(tab, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      ['login', 'daftar', 'reset'].forEach(f => {
+        document.getElementById('form-' + f).classList.toggle('hidden', f !== tab);
+      });
+      document.getElementById('auth-msg').innerText = "";
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        currentUser = session.user;
+        showApp();
+      }
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-pw').value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return document.getElementById('auth-msg').innerText = error.message;
+      currentUser = data.user;
+      showApp();
+    }
+
+    async function handleGoogleLogin() {
+      await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+    }
+
+    async function handleRegister() {
+      const username = document.getElementById('reg-user').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-pw').value;
+      const { error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
+      document.getElementById('auth-msg').innerText = error ? error.message : "✅ Akun berhasil dibuat! Silakan masuk.";
+    }
+
+    async function handleReset() {
+      const email = document.getElementById('reset-email').value.trim();
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+      document.getElementById('auth-msg').innerText = error ? error.message : "📩 Tautan reset password telah dikirim ke email Anda!";
+    }
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    function showApp() {
+      document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('app-section').classList.remove('hidden');
+      const uname = currentUser.user_metadata?.username || currentUser.email.split('@')[0];
+      document.getElementById('user-greeting').innerText = `Selamat datang kembali, ${uname} (${currentUser.email})`;
+      loadRiwayat();
+    }
+
+    async function loadRiwayat() {
+      const { data } = await sb.from('riwayat_praktikum').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+      const listEl = document.getElementById('riwayat-list');
+      if (!data || data.length === 0) {
+        listEl.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">Belum ada riwayat praktikum.</p>';
+        return;
+      }
+      listEl.innerHTML = '';
+      data.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'riwayat-item';
+        div.innerText = `🧪 ${item.judul}`;
+        div.onclick = () => renderSimulasi(item.judul, item.penjelasan, item.kode_html);
+        listEl.appendChild(div);
+      });
+    }
+
+    function renderSimulasi(judul, penjelasan, kodeHtml) {
+      activeTitle = judul;
+      activeHtmlCode = kodeHtml;
+      document.getElementById('empty-state').classList.add('hidden');
+      document.getElementById('simulasi-view').classList.remove('hidden');
+      document.getElementById('sim-judul').innerText = `🔬 ${judul}`;
+      document.getElementById('sim-penjelasan').innerHTML = penjelasan;
+      document.getElementById('sim-frame').srcdoc = kodeHtml;
+    }
+
+    async function prosesPraktikum() {
+      const fileInput = document.getElementById('file-input');
+      if (!fileInput.files.length) return alert("Pilih foto tugas praktikum terlebih dahulu!");
+
+      const btn = document.getElementById('btn-generate');
+      const status = document.getElementById('status-text');
+      btn.disabled = true;
+      status.innerText = "⏳ Menganalisis dokumen & merakit simulasi...";
+
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = async function () {
+        const base64Data = reader.result.split(',')[1];
+        try {
+          const res = await fetch('/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ imageBase64: base64Data, mimeType: file.type })
+          });
+          const data = await res.json();
+          if (data.error) throw new Error(data.error);
+
+          await sb.from('riwayat_praktikum').insert({
+            user_id: currentUser.id,
+            email: currentUser.email,
+            judul: data.judul,
+            penjelasan: data.penjelasan,
+            kode_html: data.kode_html
+          });
+
+          renderSimulasi(data.judul, data.penjelasan, data.kode_html);
+          loadRiwayat();
+          status.innerText = "✅ Simulasi selesai & tersimpan!";
+        } catch (err) {
+          status.innerText = "❌ Gagal: " + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function downloadOffline() {
+      const blob = new Blob([activeHtmlCode], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${activeTitle.replace(/\s+/g, '_')}.html`;
+      a.click();
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
