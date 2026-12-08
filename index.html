@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,83 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#FAF6EE">
 
-  <title>PRAKTIKA — Virtual Learning Lab</title>
+  <title>PRAKTIKA - Pembelajaran Interaktif</title>
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Main CSS -->
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <!-- =================================
+  <!-- =========================
        AUTHENTICATION
-  ================================== -->
+  ========================== -->
 
   <section id="authSection" class="auth-section">
 
     <div class="auth-card">
 
       <div class="brand">
-        <div class="brand-icon">P</div>
+        <div class="brand-logo">P</div>
         <span>PRAKTIKA</span>
       </div>
 
-      <h1 id="authTitle">Selamat Datang!</h1>
-
-      <p id="authDescription">
-        Masuk dan mulai pengalaman belajar interaktif.
-      </p>
+      <div class="auth-heading">
+        <h1 id="authTitle">Selamat Datang</h1>
+        <p id="authDescription">
+          Login untuk melanjutkan pengalaman belajar interaktif.
+        </p>
+      </div>
 
       <form id="authForm">
 
-        <div id="usernameGroup" class="form-group hidden">
+        <!-- USERNAME -->
+        <div class="form-group" id="usernameGroup" style="display:none;">
 
-          <label for="username">
-            Nama pengguna
-          </label>
+          <label for="username">Username</label>
 
           <input
-            id="username"
             type="text"
-            placeholder="Masukkan nama pengguna"
+            id="username"
+            name="username"
+            placeholder="Masukkan username"
+            autocomplete="username"
           >
 
         </div>
 
-
+        <!-- EMAIL -->
         <div class="form-group">
 
-          <label for="email">
-            Email
-          </label>
+          <label for="email">Email</label>
 
           <input
-            id="email"
             type="email"
-            placeholder="nama@email.com"
+            id="email"
+            name="email"
+            placeholder="Masukkan email"
             autocomplete="email"
             required
           >
 
         </div>
 
-
+        <!-- PASSWORD -->
         <div class="form-group">
 
-          <label for="password">
-            Password
-          </label>
+          <label for="password">Password</label>
 
           <input
-            id="password"
             type="password"
-            placeholder="Minimal 6 karakter"
+            id="password"
+            name="password"
+            placeholder="Masukkan password"
             autocomplete="current-password"
             minlength="6"
             required
@@ -90,36 +87,25 @@
 
         </div>
 
-
         <button
           type="submit"
           id="authButton"
           class="primary-button"
         >
-          Masuk
+          Login
         </button>
+
+        <p id="authMessage" class="auth-message"></p>
 
       </form>
 
-
-      <p id="authMessage" class="message"></p>
-
-
       <div class="auth-links">
 
-        <button
-          type="button"
-          id="switchAuth"
-          class="text-button"
-        >
+        <button type="button" id="switchAuth">
           Belum punya akun? Daftar
         </button>
 
-        <button
-          type="button"
-          id="resetPassword"
-          class="text-button"
-        >
+        <button type="button" id="resetPassword">
           Lupa password?
         </button>
 
@@ -130,87 +116,72 @@
   </section>
 
 
-
-  <!-- =================================
+  <!-- =========================
        MAIN APPLICATION
-  ================================== -->
+  ========================== -->
 
-  <main id="appSection" class="app-section hidden">
-
+  <section id="appSection" class="app-section" style="display:none;">
 
     <!-- SIDEBAR -->
 
-    <aside class="sidebar">
+    <aside id="sidebar" class="sidebar">
 
-      <div class="brand">
+      <div class="sidebar-brand">
 
-        <div class="brand-icon">P</div>
+        <div class="brand-logo">P</div>
 
         <span>PRAKTIKA</span>
 
       </div>
 
+      <div class="user-profile">
 
-      <nav>
+        <div id="userAvatar" class="user-avatar">
+          P
+        </div>
+
+        <div class="user-information">
+
+          <strong id="displayUsername">
+            Pengguna
+          </strong>
+
+          <small>Pelajar PRAKTIKA</small>
+
+        </div>
+
+      </div>
+
+      <nav class="sidebar-navigation">
 
         <button
           type="button"
           class="nav-item active"
           data-page="workspace"
         >
-
-          <span>⌂</span>
+          <span>✦</span>
           Workspace
-
         </button>
-
 
         <button
           type="button"
           class="nav-item"
           data-page="history"
         >
-
           <span>◷</span>
-          Riwayat
-
+          Riwayat Pembelajaran
         </button>
 
       </nav>
 
-
       <div class="sidebar-bottom">
-
-        <div class="user-info">
-
-          <div
-            class="user-avatar"
-            id="userAvatar"
-          >
-            U
-          </div>
-
-          <div>
-
-            <strong id="displayUsername">
-              Pengguna
-            </strong>
-
-            <small>
-              Pelajar PRAKTIKA
-            </small>
-
-          </div>
-
-        </div>
-
 
         <button
           type="button"
           id="logoutButton"
           class="logout-button"
         >
-          Keluar
+          Keluar dari Akun
         </button>
 
       </div>
@@ -218,193 +189,148 @@
     </aside>
 
 
-
     <!-- MAIN CONTENT -->
 
-    <section class="main-content">
-
-
-      <!-- TOPBAR -->
+    <main class="main-content">
 
       <header class="topbar">
 
         <div>
-
-          <p class="eyebrow">
-            VIRTUAL LEARNING LAB
-          </p>
-
-          <h2 id="pageTitle">
-            Workspace
-          </h2>
-
-        </div>
-
-
-        <div class="topbar-label">
-
-          <span class="status-dot"></span>
-
-          AI Learning Assistant
-
+          <p class="topbar-label">PLATFORM PEMBELAJARAN INTERAKTIF</p>
+          <h2 id="pageTitle">Workspace</h2>
         </div>
 
       </header>
 
 
-
-      <!-- =================================
+      <!-- =========================
            WORKSPACE PAGE
-      ================================== -->
+      ========================== -->
 
-      <section id="workspacePage" class="page">
+      <section id="workspacePage" class="page-content">
 
+        <div class="welcome-section">
 
-        <!-- WELCOME BANNER -->
+          <p class="section-eyebrow">
+            SELAMAT DATANG DI PRAKTIKA
+          </p>
 
-        <div class="welcome-banner">
+          <h1>
+            Belajar lebih mudah,
+            <span>bereksplorasi lebih jauh.</span>
+          </h1>
 
-          <div>
-
-            <p class="eyebrow">
-              BELAJAR TANPA BATAS
-            </p>
-
-            <h1>
-              Ubah LKPD menjadi<br>
-              pengalaman interaktif.
-            </h1>
-
-            <p>
-              Unggah lembar kerja dan biarkan PRAKTIKA
-              membantu mengubahnya menjadi media
-              pembelajaran visual.
-            </p>
-
-          </div>
-
-          <div class="banner-decoration">
-            ✦
-          </div>
+          <p>
+            Ubah LKPD menjadi pengalaman pembelajaran
+            interaktif dengan bantuan kecerdasan artifisial.
+          </p>
 
         </div>
 
 
-
-        <!-- WORKSPACE GRID -->
-
         <div class="workspace-grid">
-
 
           <!-- UPLOAD PANEL -->
 
-          <div class="panel upload-panel">
-
+          <section class="panel upload-panel">
 
             <div class="panel-heading">
 
               <div>
-
-                <h3>
-                  Unggah LKPD
-                </h3>
+                <h2>Unggah LKPD</h2>
 
                 <p>
-                  Masukkan gambar lembar kerja
-                  yang ingin dipelajari.
+                  Masukkan gambar lembar kerja yang ingin
+                  kamu pelajari.
                 </p>
-
               </div>
-
-              <span class="step-number">
-                01
-              </span>
 
             </div>
 
 
-
             <!-- UPLOAD AREA -->
 
-            <label
-              for="fileInput"
-              class="upload-area"
-              id="uploadArea"
-            >
+            <div id="uploadArea" class="upload-area">
 
-              <div class="upload-icon">
-                ↑
-              </div>
+              <div class="upload-icon">↑</div>
 
-              <h4>
-                Pilih gambar LKPD
-              </h4>
+              <h3>Unggah gambar LKPD</h3>
 
               <p>
-                Klik untuk mengunggah atau mengambil foto.
+                Pilih gambar dari perangkat atau kamera.
               </p>
 
-              <small>
-                Format JPG, JPEG, PNG
-              </small>
+              <span>JPG, PNG, atau WebP · Maksimal 5 MB</span>
 
-            </label>
+              <button
+                type="button"
+                class="secondary-button"
+              >
+                Pilih Gambar
+              </button>
+
+            </div>
 
 
             <input
               type="file"
               id="fileInput"
-              accept="image/png,image/jpeg"
-              capture="environment"
+              accept="image/jpeg,image/png,image/webp"
               hidden
             >
-
 
 
             <!-- IMAGE PREVIEW -->
 
             <div
               id="previewContainer"
-              class="preview-container hidden"
+              class="preview-container"
+              style="display:none;"
             >
+
+              <div class="preview-heading">
+
+                <strong>Pratinjau LKPD</strong>
+
+                <button
+                  type="button"
+                  id="removeImage"
+                  class="remove-image"
+                >
+                  Hapus gambar
+                </button>
+
+              </div>
 
               <img
                 id="imagePreview"
+                src=""
                 alt="Pratinjau gambar LKPD"
               >
-
-              <button
-                type="button"
-                id="removeImage"
-                class="remove-button"
-              >
-                Hapus gambar
-              </button>
 
             </div>
 
 
-
             <!-- SUBJECT SELECTION -->
 
-            <div class="form-group">
+            <div class="form-group subject-group">
 
               <label for="subjectSelect">
-                Bidang pembelajaran
+                Mata Pelajaran
               </label>
 
               <select id="subjectSelect">
 
-                <option value="auto">
-                  Deteksi otomatis
+                <option value="Otomatis">
+                  Deteksi Otomatis
                 </option>
 
                 <option value="IPA">
-                  IPA — Ilmu Pengetahuan Alam
+                  IPA
                 </option>
 
                 <option value="IPS">
-                  IPS — Ilmu Pengetahuan Sosial
+                  IPS
                 </option>
 
               </select>
@@ -412,120 +338,77 @@
             </div>
 
 
-
             <!-- GENERATE BUTTON -->
 
             <button
               type="button"
               id="generateButton"
-              class="primary-button"
-              disabled
+              class="primary-button generate-button"
             >
-              Buat Visualisasi →
+              Buat Visualisasi
             </button>
 
-
-            <p
-              id="uploadMessage"
-              class="message"
-            ></p>
-
+            <p id="uploadMessage" class="upload-message"></p>
 
 
             <!-- LOADING -->
 
             <div
               id="loadingPanel"
-              class="loading-panel hidden"
+              class="loading-panel"
+              style="display:none;"
             >
 
-              <div class="loader"></div>
+              <div class="loading-spinner"></div>
 
-              <strong>
-                Sedang memproses LKPD...
-              </strong>
+              <strong>AI sedang menganalisis LKPD...</strong>
 
               <p>
-                AI sedang memahami materi dan
-                menyiapkan visualisasi.
+                Mohon tunggu, proses ini mungkin memerlukan
+                beberapa saat.
               </p>
 
             </div>
 
-          </div>
-
+          </section>
 
 
           <!-- RESULT PANEL -->
 
-          <div class="panel result-panel">
-
-
-            <div class="panel-heading">
-
-              <div>
-
-                <h3>
-                  Hasil Pembelajaran
-                </h3>
-
-                <p>
-                  Visualisasi akan ditampilkan di sini.
-                </p>
-
-              </div>
-
-              <span class="step-number">
-                02
-              </span>
-
-            </div>
-
-
+          <section class="panel result-panel">
 
             <!-- EMPTY STATE -->
 
-            <div
-              id="emptyState"
-              class="empty-state"
-            >
+            <div id="emptyState" class="empty-state">
 
-              <div class="empty-illustration">
-                ✧
-              </div>
+              <div class="empty-icon">✧</div>
 
-              <h3>
-                Belum ada visualisasi
-              </h3>
+              <h2>Ruang Pembelajaranmu</h2>
 
               <p>
-                Unggah LKPD terlebih dahulu
-                untuk memulai pembelajaran interaktif.
+                Hasil analisis dan visualisasi dari LKPD
+                akan muncul di bagian ini.
               </p>
 
             </div>
 
 
-
-            <!-- RESULT CONTAINER -->
+            <!-- RESULT -->
 
             <div
               id="resultContainer"
-              class="result-container hidden"
+              class="result-container"
+              style="display:none;"
             >
-
 
               <div class="result-header">
 
-                <span
-                  id="resultCategory"
-                  class="category-tag"
-                >
+                <span id="resultCategory" class="result-category">
                   IPA
                 </span>
 
                 <h2 id="resultTitle">
-                  Judul Pembelajaran
+                  Hasil Pembelajaran
                 </h2>
 
                 <p id="resultDescription"></p>
@@ -533,69 +416,50 @@
               </div>
 
 
-
               <!-- VISUALIZATION -->
 
-              <div
-                id="visualizationArea"
-                class="visualization-area"
-              >
+              <div class="result-section">
+
+                <h3>Visualisasi Pembelajaran</h3>
+
+                <div id="visualizationArea"></div>
+
+                <div id="interactionArea"></div>
 
               </div>
-
-
-
-              <!-- INTERACTIVE CONTROLS -->
-
-              <div
-                id="interactionArea"
-                class="interaction-area"
-              >
-
-              </div>
-
 
 
               <!-- CONCEPT -->
 
-              <div class="learning-section">
+              <div class="result-section">
 
-                <h3>
-                  Konsep Pembelajaran
-                </h3>
+                <h3>Konsep Pembelajaran</h3>
 
                 <div id="conceptContent"></div>
 
               </div>
 
 
-
               <!-- STEPS -->
 
-              <div class="learning-section">
+              <div class="result-section">
 
-                <h3>
-                  Langkah Pembelajaran
-                </h3>
+                <h3>Langkah Pembelajaran</h3>
 
                 <div id="stepsContent"></div>
 
               </div>
 
 
-
               <!-- DISCUSSION -->
 
-              <div class="learning-section">
+              <div class="result-section">
 
-                <h3>
-                  Fakta dan Pembahasan
-                </h3>
+                <h3>Pembahasan</h3>
 
                 <div id="discussionContent"></div>
 
               </div>
-
 
 
               <!-- DOWNLOAD -->
@@ -603,108 +467,61 @@
               <button
                 type="button"
                 id="downloadButton"
-                class="secondary-button"
+                class="primary-button download-button"
               >
-
-                ↓ Unduh Visualisasi (.html)
-
+                Unduh Materi Pembelajaran
               </button>
-
 
             </div>
 
-          </div>
+          </section>
 
         </div>
 
       </section>
 
 
-
-      <!-- =================================
+      <!-- =========================
            HISTORY PAGE
-      ================================== -->
+      ========================== -->
 
       <section
         id="historyPage"
-        class="page hidden"
+        class="page-content"
+        style="display:none;"
       >
 
-        <div class="panel">
+        <div class="history-heading">
 
-          <div class="panel-heading">
+          <p class="section-eyebrow">
+            PEMBELAJARAN TERSIMPAN
+          </p>
 
-            <div>
+          <h1>Riwayat Pembelajaran</h1>
 
-              <h3>
-                Riwayat Pembelajaran
-              </h3>
-
-              <p>
-                Temukan kembali visualisasi
-                yang pernah dibuat.
-              </p>
-
-            </div>
-
-          </div>
-
-
-          <div
-            id="historyList"
-            class="history-list"
-          >
-
-            <div class="empty-state">
-
-              <div class="empty-illustration">
-                ◷
-              </div>
-
-              <h3>
-                Belum ada riwayat
-              </h3>
-
-              <p>
-                Hasil pembelajaranmu akan
-                tersimpan di sini.
-              </p>
-
-            </div>
-
-          </div>
+          <p>
+            Temukan kembali hasil pembelajaran yang
+            pernah kamu buat.
+          </p>
 
         </div>
 
+        <div id="historyContainer"></div>
+
       </section>
 
+    </main>
+
+  </section>
 
 
-      <!-- FOOTER -->
+  <!-- =========================
+       JAVASCRIPT
+  ========================== -->
 
-      <footer class="footer">
-
-        PRAKTIKA © 2026 — Learn, Explore, and Discover.
-
-      </footer>
-
-
-    </section>
-
-  </main>
-
-
-
-  <!-- =================================
-       JAVASCRIPT LIBRARIES
-  ================================== -->
-
-  <!-- Supabase JavaScript SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- PRAKTIKA Application Script -->
   <script src="script.js"></script>
-
 
 </body>
 </html>
