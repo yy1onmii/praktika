@@ -15,7 +15,6 @@
       --text-main: #3A3128;
       --text-muted: #786A5B;
       --accent: #8C735B;
-      --accent-hover: #6E5843;
       --border: #E2D6C1;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -61,6 +60,7 @@
       background: linear-gradient(135deg, #826A52, #634E3A);
     }
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
     .btn-outline {
       background: #FFFDF9;
       color: var(--text-main);
@@ -101,11 +101,11 @@
 </head>
 <body>
   <div class="container">
-    <!-- HALAMAN AWAL: LOGIN / DAFTAR / RESET PASSWORD -->
+    <!-- HALAMAN PERTAMA: GERBANG AUTENTIKASI -->
     <div id="auth-section" style="max-width: 440px; margin: 40px auto;">
       <div style="text-align: center; margin-bottom: 24px;">
         <h1 style="font-size: 32px; letter-spacing: -0.5px; color: #3A3128;">🌿 PRAKTIKA</h1>
-        <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Laboratorium Sains Virtual Berbasis Pemindaian LKPD</p>
+        <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Platform Rekayasa Aplikasi Praktikum Berbasis Visi Komputer & AI</p>
       </div>
       <div class="glass-card">
         <div class="tabs">
@@ -135,7 +135,7 @@
         </div>
 
         <div id="form-reset" class="hidden">
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Masukkan email terdaftar. Tautan reset password akan dikirim ke kotak masuk Anda.</p>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Masukkan email terdaftar. Tautan reset password akan dikirim ke kotak masuk email Anda.</p>
           <input type="email" id="reset-email" placeholder="nama@email.com" />
           <button class="btn" onclick="handleReset()">Kirim Link Reset Password</button>
         </div>
@@ -143,7 +143,7 @@
       </div>
     </div>
 
-    <!-- HALAMAN UTAMA: LABORATORIUM PRAKTIKA -->
+    <!-- HALAMAN KEDUA: RUANG KERJA LABORATORIUM -->
     <div id="app-section" class="hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div>
@@ -191,6 +191,8 @@
   <script>
     const SUPABASE_URL = "https://supabase.co";
     const SUPABASE_KEY = "sb_publishable_01e5MTmRUSS_Oqqgb4rgdQ_NBWEgupx";
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxoZe1iKupKjxZEpHfk7m4qDlo0dAwYirtsVQBwu9q6pa6VRFENJCQHw7Q_qEb6rNVz/exec";
+
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
@@ -224,7 +226,7 @@
     }
 
     async function handleGoogleLogin() {
-      await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+      await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
     }
 
     async function handleRegister() {
@@ -237,7 +239,7 @@
 
     async function handleReset() {
       const email = document.getElementById('reset-email').value.trim();
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
       document.getElementById('auth-msg').innerText = error ? error.message : "📩 Tautan reset password telah dikirim ke email Anda!";
     }
 
@@ -295,9 +297,8 @@
       reader.onload = async function () {
         const base64Data = reader.result.split(',')[1];
         try {
-          const res = await fetch('/api/generate', {
+          const res = await fetch(GAS_API_URL, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ imageBase64: base64Data, mimeType: file.type })
           });
           const data = await res.json();
