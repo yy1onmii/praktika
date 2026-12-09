@@ -1,7 +1,8 @@
 // ==========================================
-// TEMPEL GEMINI API KEY KAMU DI BARIS INI:
+// TEMPEL POTONGAN GEMINI API KEY KAMU DI SINI:
 // ==========================================
-const GEMINI_API_KEY = 'AQ.Ab8RN6KbsSjQ76ddTjWw6HB' + 'J1zny3PnvLsVEqT6KPyfTYqX1sQ';
+const GEMINI_API_KEY = 'AQ.Ab8RN6KbsSjQ76ddTjWw6HBJ1' + 'zny3PnvLsVEqT6KPyfTYqX1sQ';
+
 const STORAGE_USERS = 'praktika_users';
 const STORAGE_SESSION = 'praktika_current_user';
 
@@ -86,12 +87,24 @@ document.getElementById('btn-logout').addEventListener('click', () => {
 let activeUser = null, currentSimulation = null;
 const lkpdFileInput = document.getElementById('lkpd-file');
 const fileLabelText = document.getElementById('file-label-text');
-const subjectMode = document.getElementById('subject-mode');
+const gradeSelect = document.getElementById('grade-select');
+const subjectSelect = document.getElementById('subject-select');
 const topicPreset = document.getElementById('topic-preset');
 const btnGenerate = document.getElementById('btn-generate');
 const loadingIndicator = document.getElementById('loading-indicator');
 const loadingText = document.getElementById('loading-text');
 const historyList = document.getElementById('history-list');
+
+// Isi otomatis daftar Bab Semester 1 & 2 sesuai Kelas & Mapel
+function populateBabOptions() {
+  const key = `${gradeSelect.value}-${subjectSelect.value}`;
+  const list = (typeof CURRICULUM_DB !== 'undefined' && CURRICULUM_DB[key]) ? CURRICULUM_DB[key] : [];
+  topicPreset.innerHTML = list.map(b => `<option value="${b.id}">${b.title}</option>`).join('');
+}
+
+gradeSelect.addEventListener('change', populateBabOptions);
+subjectSelect.addEventListener('change', populateBabOptions);
+populateBabOptions();
 
 lkpdFileInput.addEventListener('change', (e) => {
   if (e.target.files.length > 0) fileLabelText.textContent = `Terpilih: ${e.target.files[0].name}`;
@@ -131,49 +144,87 @@ function loadSimulation(simData) {
   document.getElementById('visual-frame').srcdoc = simData.htmlContent;
   document.getElementById('guide-content').innerHTML = simData.guide.map(g => `<div class="guide-box"><h4>${g.title}</h4><p>${g.text}</p></div>`).join('');
 }
-function fileToBase64(file) {
+// Kompres foto kamera HP agar ringan (<200 KB) sehingga bebas error "Failed to fetch"
+function compressImageToBase64(file, maxWidth = 1024, quality = 0.75) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve({ data: reader.result.split(',')[1], mimeType: file.type });
-    reader.onerror = reject;
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve({
+          data: dataUrl.split(',')[1],
+          mimeType: 'image/jpeg'
+        });
+      };
+      img.onerror = () => reject(new Error('Gagal memproses file gambar.'));
+      img.src = event.target.result;
+    };
+    reader.onerror = () => reject(new Error('Gagal membaca file dari perangkat.'));
     reader.readAsDataURL(file);
   });
 }
 
-async function generateWithGemini(apiKey, file, preferredMode) {
-  const imagePart = await fileToBase64(file);
-  const prompt = `Kamu adalah arsitek media pembelajaran SMA/SMK PRAKTIKA. Analisis gambar LKPD/soal ini.
-1. Tentukan rumpun "IPA" atau "IPS" (jika preferredMode bukan "auto", gunakan "${preferredMode}").
-2. Buat judul materi singkat dan 4 poin panduan (IPA: Tujuan Praktikum, Alat & Bahan, Rumus Sains, Langkah Percobaan; IPS: Konsep Utama, Konteks Kronologis/Spasial, Fakta Kunci Kurikulum, Pertanyaan Diskusi).
-3. Buat dokumen HTML5 mandiri lengkap (HTML + CSS tema #FAF6EE/#876E56 + JavaScript HTML5 Canvas 2D interaktif).
+async function generateWithGemini(apiKey, file, selectedSubject) {
+  const imagePart = await compressImageToBase64(file);
+  const defaultCategory = ['Fisika', 'Kimia', 'Biologi'].includes(selectedSubject) ? 'IPA' : 'IPS';
+
+  const prompt = `Kamu adalah arsitek media pembelajaran SMA/SMK PRAKTIKA (Kurikulum Merdeka). Analisis foto LKPD/soal ini.
+1. Tentukan rumpun "IPA" atau "IPS" (jika gambar kurang jelas, gunakan "${defaultCategory}").
+2. Buat judul materi singkat sesuai Kurikulum Merdeka dan 4 poin panduan:
+   - Jika IPA: Tujuan Praktikum, Alat & Bahan Virtual, Rumus / Prinsip Sains, Langkah Percobaan.
+   - Jika IPS: Konsep Utama, Konteks Kronologis / Spasial, Fakta Kunci Kurikulum, Pertanyaan Pemantik Diskusi.
+3. Buat satu dokumen HTML5 mandiri lengkap (HTML + CSS tema krem hangat #FAF6EE & cokelat #876E56 + JavaScript HTML5 Canvas 2D interaktif).
    - Jika IPA: wajib ada kontrol slider variabel bebas dan perhitungan rumus real-time di layar.
    - Jika IPS: wajib ada animasi bergerak dengan kontrol timeline slider (0-100) dan tombol narasi suara (window.speechSynthesis bahasa Indonesia).
-Balas HANYA JSON valid tanpa blok markdown:
+Balas HANYA dalam format JSON valid tanpa markdown block:
 {"category":"IPA","title":"...","guide":[{"title":"...","text":"..."}],"htmlContent":"<!DOCTYPE html>..."}`;
 
-  const response = await fetch('https://googleapis.com', {
+  const url = `https://googleapis.com{encodeURIComponent(apiKey)}`;
+
+  const response = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: imagePart.mimeType, data: imagePart.data } }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
+      contents: [{
+        parts: [
+          { text: prompt },
+          { inline_data: { mime_type: imagePart.mimeType, data: imagePart.data } }
+        ]
+      }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        temperature: 0.4
+      }
     })
   });
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.error?.message || `Gagal terhubung ke Gemini API (${response.status})`);
+    throw new Error(err.error?.message || `Error API (${response.status})`);
   }
 
   const result = await response.json();
-  return JSON.parse(result.candidates[0].content.parts[0].text);
+  const rawText = result.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+  return JSON.parse(cleanJson);
 }
 
 btnGenerate.addEventListener('click', async () => {
   const apiKey = GEMINI_API_KEY.trim();
-  const hasValidKey = apiKey && apiKey !== 'TEMPEL_API_KEY_KAMU_DISINI';
+  const hasValidKey = apiKey && !apiKey.includes('TEMPEL_SISA_KUNCI');
   const file = lkpdFileInput.files[0];
-  const mode = subjectMode.value;
 
   loadingIndicator.classList.remove('hidden');
   btnGenerate.disabled = true;
@@ -181,18 +232,26 @@ btnGenerate.addEventListener('click', async () => {
   try {
     let newSim;
     if (hasValidKey && file) {
-      loadingText.textContent = 'Membaca foto LKPD dengan Gemini Vision...';
-      const ai = await generateWithGemini(apiKey, file, mode);
-      newSim = { id: Date.now(), category: ai.category === 'IPS' ? 'IPS' : 'IPA', title: ai.title, guide: ai.guide, htmlContent: ai.htmlContent };
+      loadingText.textContent = 'Mengompres foto & memindai soal dengan Gemini AI...';
+      const ai = await generateWithGemini(apiKey, file, subjectSelect.value);
+      newSim = {
+        id: Date.now(),
+        category: ai.category === 'IPS' ? 'IPS' : 'IPA',
+        title: ai.title,
+        guide: ai.guide,
+        htmlContent: ai.htmlContent
+      };
     } else {
-      loadingText.textContent = 'Memuat simulasi kurikulum bawaan...';
-      await new Promise(r => setTimeout(r, 500));
-      let key = topicPreset.value;
-      if (mode === 'IPA' && !key.startsWith('ipa')) key = 'ipa-10-parabola';
-      if (mode === 'IPS' && !key.startsWith('ips')) key = 'ips-10-pasar';
-
-      const tpl = SIMULATION_TEMPLATES[key];
-      newSim = { id: Date.now(), category: tpl.category, title: tpl.title + (file ? ` (${file.name})` : ''), guide: tpl.guide, htmlContent: tpl.buildHTML() };
+      loadingText.textContent = 'Merakit simulasi Kurikulum Merdeka...';
+      await new Promise(r => setTimeout(r, 400));
+      const tpl = getCurriculumTemplate(gradeSelect.value, subjectSelect.value, topicPreset.value);
+      newSim = {
+        id: Date.now(),
+        category: tpl.category,
+        title: tpl.title + (file ? ` (${file.name})` : ''),
+        guide: tpl.guide,
+        htmlContent: tpl.htmlContent
+      };
     }
 
     const users = getUsers();
