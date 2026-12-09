@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PRAKTIKA — Platform Rekayasa Aplikasi Kreatif Berbasis Visi Komputer & AI</title>
+  <title>PRAKTIKA — Laboratorium Virtual IPA & Animasi Kontekstual IPS (Kurikulum Merdeka)</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -17,7 +17,7 @@
       <div class="brand-header">
         <div class="logo-badge">P</div>
         <h1>PRAKTIKA</h1>
-        <p class="subtitle">Laboratorium Virtual IPA & Animasi Kontekstual IPS Berbasis AI</p>
+        <p class="subtitle">Laboratorium Virtual IPA & Animasi Kontekstual IPS — Kurikulum Merdeka</p>
       </div>
 
       <div class="auth-tabs">
@@ -28,7 +28,6 @@
 
       <div id="auth-alert" class="alert hidden"></div>
 
-      <!-- Form Login -->
       <form id="form-login" class="auth-form">
         <div class="form-group">
           <label for="login-email">Email Terdaftar</label>
@@ -41,7 +40,6 @@
         <button type="submit" class="btn-primary full-width">Masuk ke Ruang Kerja</button>
       </form>
 
-      <!-- Form Register -->
       <form id="form-register" class="auth-form hidden">
         <div class="form-group">
           <label for="reg-username">Username (Nama Panggilan)</label>
@@ -58,7 +56,6 @@
         <button type="submit" class="btn-primary full-width">Buat Akun Baru</button>
       </form>
 
-      <!-- Form Reset Password Langsung di Web -->
       <form id="form-reset" class="auth-form hidden">
         <div class="form-group">
           <label for="reset-email">Email Terdaftar</label>
@@ -91,11 +88,10 @@
     </header>
 
     <div class="workspace-grid">
-      <!-- Kolom Kiri -->
       <aside class="sidebar-panel">
         <div class="glass-card panel-box fade-up">
           <h2>Pemindai Tugas (LKPD)</h2>
-          <p class="hint-text">Unggah foto LKPD atau pilih materi kurikulum SMA/SMK kelas 10–12.</p>
+          <p class="hint-text">Unggah foto LKPD atau pilih materi Kurikulum Merdeka lengkap 1 tahun (Smt 1 & 2).</p>
 
           <div class="form-group">
             <label for="lkpd-file" class="file-upload-box">
@@ -105,48 +101,34 @@
           </div>
 
           <div class="form-group">
-            <label for="subject-mode">Rumpun Mata Pelajaran</label>
-            <select id="subject-mode">
-              <option value="auto">Deteksi Otomatis (AI / Pilihan)</option>
-              <option value="IPA">IPA (Simulasi Laboratorium)</option>
-              <option value="IPS">IPS (Animasi Kontekstual)</option>
+            <label for="grade-select">1. Jenjang Kelas (Kurikulum Merdeka)</label>
+            <select id="grade-select">
+              <option value="10">Kelas 10 (Fase E — IPA & IPS Terpadu)</option>
+              <option value="11">Kelas 11 (Fase F — Peminatan IPA & IPS)</option>
+              <option value="12">Kelas 12 (Fase F — Peminatan IPA & IPS)</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="topic-preset">Katalog Materi IPA & IPS (Kelas 10–12)</label>
-            <select id="topic-preset">
-              <optgroup label="IPA — Kelas 10">
-                <option value="ipa-10-parabola">Fisika 10: Gerak Parabola & Peluru</option>
-                <option value="ipa-10-mol">Kimia 10: Stoikiometri & Tumbukan Partikel</option>
-                <option value="ipa-10-ekosistem">Biologi 10: Keseimbangan Ekosistem</option>
+            <label for="subject-select">2. Mata Pelajaran</label>
+            <select id="subject-select">
+              <optgroup label="Rumpun IPA">
+                <option value="Fisika">Fisika (IPA)</option>
+                <option value="Kimia">Kimia (IPA)</option>
+                <option value="Biologi">Biologi (IPA)</option>
               </optgroup>
-              <optgroup label="IPA — Kelas 11">
-                <option value="ipa-11-bandul">Fisika 11: Getaran Harmonis (Bandul)</option>
-                <option value="ipa-11-laju">Kimia 11: Faktor Laju Reaksi</option>
-                <option value="ipa-11-osmosis">Biologi 11: Transpor Membran & Osmosis</option>
-              </optgroup>
-              <optgroup label="IPA — Kelas 12">
-                <option value="ipa-12-ohm">Fisika 12: Listrik Dinamis & Hukum Ohm</option>
-                <option value="ipa-12-ph">Kimia 12: Titrasi Asam-Basa & Kurva pH</option>
-                <option value="ipa-12-enzim">Biologi 12: Metabolisme & Kerja Enzim</option>
-              </optgroup>
-              <optgroup label="IPS — Kelas 10">
-                <option value="ips-10-pasar">Ekonomi 10: Keseimbangan Pasar (Demand & Supply)</option>
-                <option value="ips-10-tektonik">Geografi 10: Dinamika Litosfer & Lempeng</option>
-                <option value="ips-10-rempah">Sejarah 10: Jalur Perdagangan Rempah</option>
-              </optgroup>
-              <optgroup label="IPS — Kelas 11">
-                <option value="ips-11-inflasi">Ekonomi 11: Kebijakan Moneter & Inflasi</option>
-                <option value="ips-11-demografi">Geografi 11: Piramida Penduduk & Demografi</option>
-                <option value="ips-11-mobilitas">Sosiologi 11: Mobilitas & Stratifikasi Sosial</option>
-              </optgroup>
-              <optgroup label="IPS — Kelas 12">
-                <option value="ips-12-apbn">Ekonomi 12: Kebijakan Fiskal & APBN</option>
-                <option value="ips-12-wilayah">Geografi 12: Teori Titik Henti Desa–Kota</option>
-                <option value="ips-12-globalisasi">Sosiologi 12: Perubahan Sosial & Globalisasi</option>
+              <optgroup label="Rumpun IPS">
+                <option value="Ekonomi">Ekonomi (IPS)</option>
+                <option value="Geografi">Geografi (IPS)</option>
+                <option value="Sejarah">Sejarah (IPS)</option>
+                <option value="Sosiologi">Sosiologi (IPS)</option>
               </optgroup>
             </select>
+          </div>
+
+          <div class="form-group">
+            <label for="topic-preset">3. Materi Bab (Semester 1 & 2 Lengkap)</label>
+            <select id="topic-preset"></select>
           </div>
 
           <button id="btn-generate" class="btn-primary full-width">
@@ -155,7 +137,7 @@
 
           <div id="loading-indicator" class="loading-box hidden">
             <div class="spinner"></div>
-            <span id="loading-text">Memindai struktur soal & merakit simulasi...</span>
+            <span id="loading-text">Memindai foto LKPD & merakit simulasi...</span>
           </div>
         </div>
 
@@ -167,12 +149,11 @@
         </div>
       </aside>
 
-      <!-- Kolom Kanan -->
       <main class="main-canvas-area">
         <div id="empty-state" class="glass-card empty-state-card fade-up">
           <div class="empty-icon">🔬</div>
           <h2>Siap Memulai Eksperimen Virtual</h2>
-          <p>Unggah foto lembar kerja (LKPD) di panel kiri atau pilih salah satu materi kurikulum SMA/SMK kelas 10–12 untuk menampilkan simulasi praktikum IPA atau animasi studi kasus IPS.</p>
+          <p>Unggah foto LKPD atau pilih Jenjang Kelas, Mata Pelajaran, dan Bab Semester 1–2 di panel kiri.</p>
         </div>
 
         <div id="active-view" class="active-view hidden">
